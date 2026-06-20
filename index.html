@@ -1,0 +1,2231 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>주제 5 태양 고도와 빛·온도 변화 측정하기</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --bg: #f7fbf8;
+            --ink: #13231f;
+            --muted: #66736f;
+            --line: #dbe9e3;
+            --card: #ffffff;
+            --teal: #147c72;
+            --teal-dark: #075d56;
+            --amber: #f6b73c;
+            --rose: #db5375;
+            --sky: #4a9fd8;
+            --leaf: #5b9e57;
+            --shadow: 0 18px 55px rgba(35, 72, 62, 0.13);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 20% 10%, rgba(246, 183, 60, 0.28), transparent 28rem),
+                radial-gradient(circle at 90% 20%, rgba(74, 159, 216, 0.2), transparent 26rem),
+                linear-gradient(180deg, #eef8f2 0%, var(--bg) 42%, #fff8ec 100%);
+            color: var(--ink);
+            font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+            word-break: keep-all;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.48;
+        }
+
+        .app-shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 22px 0 34px;
+        }
+
+        .app-shell,
+        .topbar,
+        .screen,
+        .learning-layout,
+        .experiment-layout,
+        .dashboard-layout,
+        .card,
+        .sensor-board,
+        .sun-stage,
+        .chart-box,
+        .table-wrap {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .learning-layout > *,
+        .experiment-layout > *,
+        .dashboard-layout > * {
+            min-width: 0;
+        }
+
+        .topbar {
+            display: grid;
+            gap: 18px;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            padding: 20px;
+            border: 1px solid rgba(20, 124, 114, 0.14);
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: var(--shadow);
+        }
+
+        .title-kicker {
+            margin: 0 0 6px;
+            color: var(--teal-dark);
+            font-size: 0.88rem;
+            font-weight: 900;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.55rem, 3vw, 2.5rem);
+            line-height: 1.12;
+            letter-spacing: 0;
+        }
+
+        .subtitle {
+            margin: 10px 0 0;
+            max-width: 720px;
+            color: var(--muted);
+            font-size: 1rem;
+            font-weight: 800;
+            line-height: 1.55;
+        }
+
+        .screen-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(110px, 1fr));
+            gap: 8px;
+            padding: 7px;
+            border-radius: 18px;
+            background: #e6f3ef;
+        }
+
+        .screen-tab {
+            min-height: 52px;
+            border: 0;
+            border-radius: 14px;
+            background: transparent;
+            color: #47635d;
+            font-weight: 950;
+        }
+
+        .screen-tab[aria-selected="true"] {
+            background: var(--teal);
+            color: #fff;
+            box-shadow: 0 10px 24px rgba(20, 124, 114, 0.22);
+        }
+
+        .screen {
+            display: none;
+            margin-top: 18px;
+        }
+
+        .screen.is-active {
+            display: block;
+        }
+
+        .learning-layout,
+        .experiment-layout {
+            display: grid;
+            grid-template-columns: minmax(310px, 0.82fr) minmax(0, 1.18fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            border: 1px solid rgba(20, 124, 114, 0.13);
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.94);
+            box-shadow: var(--shadow);
+        }
+
+        .card-pad {
+            padding: 18px;
+        }
+
+        .section-label {
+            margin: 0;
+            color: var(--teal-dark);
+            font-size: 0.8rem;
+            font-weight: 950;
+        }
+
+        h2,
+        h3 {
+            margin: 5px 0 0;
+            letter-spacing: 0;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+        }
+
+        h3 {
+            font-size: 1rem;
+        }
+
+        .help-text {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 0.88rem;
+            font-weight: 750;
+            line-height: 1.55;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .btn {
+            min-height: 48px;
+            border: 0;
+            border-radius: 15px;
+            padding: 12px 14px;
+            font-weight: 950;
+            line-height: 1.18;
+        }
+
+        .btn-primary {
+            background: var(--teal);
+            color: #fff;
+        }
+
+        .btn-dark {
+            background: #14231f;
+            color: #fff;
+        }
+
+        .btn-amber {
+            background: var(--amber);
+            color: #3b2600;
+        }
+
+        .btn-plain {
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--ink);
+        }
+
+        .status-box {
+            min-height: 66px;
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 16px;
+            background: #11231e;
+            color: #effff9;
+            font-size: 0.9rem;
+            font-weight: 850;
+            line-height: 1.5;
+        }
+
+        .port-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+            margin-top: 14px;
+        }
+
+        .port-chip {
+            min-height: 68px;
+            border-radius: 16px;
+            padding: 12px;
+            background: #f3faf6;
+            border: 1px solid #d8eee5;
+        }
+
+        .port-chip strong {
+            display: block;
+            font-size: 1.04rem;
+            color: var(--teal-dark);
+        }
+
+        .port-chip span {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 850;
+        }
+
+        .angle-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .angle-btn {
+            aspect-ratio: 1;
+            min-height: 64px;
+            border: 1px solid #dbe9e3;
+            border-radius: 18px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 1.05rem;
+            font-weight: 950;
+        }
+
+        .angle-btn.is-selected {
+            border-color: transparent;
+            background: linear-gradient(160deg, #f6b73c, #f0784b);
+            color: #321b00;
+            box-shadow: 0 13px 26px rgba(240, 120, 75, 0.24);
+        }
+
+        .sun-stage {
+            position: relative;
+            min-height: 0;
+            overflow: hidden;
+            border-radius: 24px;
+            padding: 18px;
+            background: linear-gradient(180deg, #f6fbf8, #fffaf0);
+        }
+
+        .sensor-board {
+            position: relative;
+            width: 100%;
+            margin: 0 auto;
+            border-radius: 22px;
+            padding: 22px;
+            background: #fff;
+            border: 1px solid #dbe9e3;
+        }
+
+        .live-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .live-tile {
+            border-radius: 16px;
+            padding: 12px;
+            background: #f7fbf8;
+            border: 1px solid #dbe9e3;
+        }
+
+        .live-tile span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.75rem;
+            font-weight: 950;
+        }
+
+        .live-tile strong {
+            display: block;
+            margin-top: 4px;
+            font-size: 1.2rem;
+            color: var(--ink);
+        }
+
+        .live-tile.is-emphasis {
+            background: #fff4f7;
+            border-color: #f1c2cf;
+        }
+
+        .live-tile.is-emphasis strong {
+            color: var(--rose);
+            font-size: clamp(1.35rem, 3vw, 1.9rem);
+        }
+
+        .angle-record-panel {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #e4f0eb;
+        }
+
+        .angle-record-head {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .angle-record-head h3 {
+            margin: 3px 0 0;
+        }
+
+        .angle-record-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .angle-record-card {
+            min-height: 124px;
+            border: 1px solid #dbe9e3;
+            border-radius: 16px;
+            padding: 12px;
+            background: #f8fbfa;
+        }
+
+        .angle-record-card.is-selected {
+            border-color: rgba(246, 183, 60, 0.8);
+            background: #fff8e8;
+            box-shadow: inset 0 0 0 2px rgba(246, 183, 60, 0.18);
+        }
+
+        .angle-record-card.is-complete {
+            border-color: rgba(20, 124, 114, 0.42);
+            background: #eef9f4;
+        }
+
+        .angle-record-card strong {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            color: var(--ink);
+            font-size: 1rem;
+        }
+
+        .angle-record-card small {
+            display: inline-flex;
+            flex: 0 0 auto;
+            min-height: 24px;
+            align-items: center;
+            border-radius: 999px;
+            padding: 3px 7px;
+            background: #e4f3ee;
+            color: var(--teal-dark);
+            font-size: 0.72rem;
+            font-weight: 950;
+        }
+
+        .angle-record-card dl {
+            display: grid;
+            gap: 4px;
+            margin: 10px 0 0;
+        }
+
+        .angle-record-card div {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.74rem;
+            font-weight: 900;
+        }
+
+        .angle-record-card dt,
+        .angle-record-card dd {
+            margin: 0;
+        }
+
+        .angle-record-card dd {
+            color: var(--ink);
+            font-weight: 950;
+        }
+
+        .progress-track {
+            height: 18px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #e7f0ec;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--teal), var(--amber), var(--rose));
+            transition: width 0.25s ease;
+        }
+
+        .progress-row {
+            display: grid;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .step-list {
+            display: grid;
+            gap: 10px;
+            margin: 14px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .step-list li {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            min-height: 50px;
+            padding: 12px;
+            border: 1px solid #dbe9e3;
+            border-radius: 16px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 0.9rem;
+            font-weight: 850;
+            line-height: 1.45;
+        }
+
+        .step-num {
+            display: grid;
+            flex: 0 0 28px;
+            width: 28px;
+            height: 28px;
+            place-items: center;
+            border-radius: 50%;
+            background: #e2f5ef;
+            color: var(--teal-dark);
+            font-weight: 950;
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .question-card {
+            min-height: 132px;
+            padding: 14px;
+            border: 1px solid #dbe9e3;
+            border-radius: 18px;
+            background: #fff;
+        }
+
+        .question-card strong {
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            border-radius: 999px;
+            padding: 5px 9px;
+            background: #edf8f2;
+            color: var(--teal-dark);
+            font-size: 0.78rem;
+            font-weight: 950;
+        }
+
+        .question-card h3 {
+            margin-top: 10px;
+        }
+
+        .question-card p {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 0.88rem;
+            font-weight: 800;
+            line-height: 1.5;
+        }
+
+        .season-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .season-card {
+            min-height: 150px;
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid #f1dfb2;
+            background: linear-gradient(180deg, #fff7dd, #ffffff);
+        }
+
+        .season-card.is-winter {
+            border-color: #cfdfef;
+            background: linear-gradient(180deg, #edf6ff, #ffffff);
+        }
+
+        .season-card .sun-mark {
+            display: grid;
+            width: 54px;
+            height: 54px;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--amber);
+            color: #3b2600;
+            font-size: 1.3rem;
+            font-weight: 950;
+        }
+
+        .season-card.is-winter .sun-mark {
+            background: #8fc9ee;
+            color: #08354e;
+        }
+
+        .dashboard-head {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .summary-tile {
+            min-height: 92px;
+            padding: 15px;
+            border-radius: 18px;
+            background: #f8fbfa;
+            border: 1px solid #dbe9e3;
+        }
+
+        .summary-tile span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 950;
+        }
+
+        .summary-tile strong {
+            display: block;
+            margin-top: 6px;
+            font-size: clamp(1.35rem, 2.8vw, 2rem);
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .chart-box {
+            overflow: hidden;
+            border-radius: 18px;
+            background: #11231e;
+            padding: 14px;
+        }
+
+        .chart-title {
+            margin: 0 0 10px;
+            color: #effff9;
+            font-size: 0.92rem;
+            font-weight: 950;
+        }
+
+        .chart-note {
+            margin: -2px 0 12px;
+            color: rgba(239, 255, 249, 0.76);
+            font-size: 0.8rem;
+            font-weight: 850;
+            line-height: 1.45;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 0 0 12px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            min-height: 30px;
+            align-items: center;
+            gap: 7px;
+            border-radius: 999px;
+            padding: 5px 9px;
+            background: rgba(255, 255, 255, 0.09);
+            color: #effff9;
+            font-size: 0.76rem;
+            font-weight: 950;
+        }
+
+        .legend-line {
+            display: inline-block;
+            width: 26px;
+            height: 0;
+            border-top: 4px solid #f6b73c;
+            border-radius: 999px;
+        }
+
+        .legend-line.is-temp {
+            border-color: #db5375;
+            border-top-style: dashed;
+        }
+
+        .legend-line.is-energy {
+            border-color: #2e9f57;
+            border-top-width: 6px;
+        }
+
+        .run-chart-panel {
+            margin-top: 16px;
+            border-radius: 18px;
+            padding: 14px;
+            background: #11231e;
+        }
+
+        .chart-canvas-frame {
+            width: min(100%, 900px);
+            margin: 0 auto;
+            aspect-ratio: 16 / 9;
+            min-height: 300px;
+            max-height: 460px;
+        }
+
+        .run-chart-frame {
+            width: min(100%, 680px);
+            aspect-ratio: 4 / 3;
+            min-height: 300px;
+            max-height: 430px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .table-wrap {
+            margin-top: 16px;
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 980px;
+            border-collapse: collapse;
+            background: #fff;
+            font-size: 0.88rem;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #edf3f0;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f5faf7;
+            color: #526861;
+            font-size: 0.78rem;
+            font-weight: 950;
+        }
+
+        td {
+            color: var(--ink);
+            font-weight: 800;
+        }
+
+        .conclusion {
+            margin-top: 16px;
+            min-height: 86px;
+            padding: 16px;
+            border-radius: 18px;
+            background: #edf8f2;
+            color: #0f4e45;
+            font-size: 1rem;
+            font-weight: 900;
+            line-height: 1.55;
+        }
+
+        .analysis-activity {
+            margin-top: 16px;
+            border: 1px solid #cfe5dc;
+            border-radius: 18px;
+            background: #f6fcf9;
+            overflow: hidden;
+        }
+
+        .analysis-activity summary {
+            cursor: pointer;
+            padding: 16px;
+            color: var(--teal-dark);
+            font-size: 1rem;
+            font-weight: 950;
+            list-style-position: inside;
+        }
+
+        .analysis-body {
+            display: grid;
+            gap: 12px;
+            padding: 0 16px 16px;
+        }
+
+        .activity-panel {
+            padding: 14px;
+            border-radius: 16px;
+            border: 1px solid #dbe9e3;
+            background: #fff;
+        }
+
+        .activity-panel h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .activity-panel p,
+        .activity-panel label {
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 850;
+            line-height: 1.5;
+        }
+
+        .quiz-choice {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .writing-box {
+            width: 100%;
+            min-height: 112px;
+            margin-top: 10px;
+            border-radius: 14px;
+            border: 1px solid #cfe5dc;
+            padding: 12px;
+            resize: vertical;
+            color: var(--ink);
+            background: #fbfefd;
+            font: inherit;
+            line-height: 1.5;
+        }
+
+        .empty-note {
+            padding: 24px;
+            text-align: center;
+            color: var(--muted);
+            font-weight: 900;
+        }
+
+        .fair-checks {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+            margin-top: 14px;
+        }
+
+        .fair-check {
+            width: 100%;
+            padding: 12px;
+            border-radius: 15px;
+            background: #fff8e9;
+            border: 1px solid #f3dfa9;
+            color: #6c4a00;
+            font-size: 0.84rem;
+            font-weight: 900;
+            line-height: 1.4;
+            text-align: left;
+        }
+
+        .fair-check[aria-pressed="true"],
+        .fair-check.is-checked {
+            background: #e9f8f0;
+            border-color: #8bd0ad;
+            color: #0b5d3c;
+            box-shadow: inset 0 0 0 2px rgba(46, 159, 87, 0.16);
+        }
+
+        .fair-check::before {
+            content: "□";
+            margin-right: 7px;
+            font-weight: 950;
+        }
+
+        .fair-check[aria-pressed="true"]::before,
+        .fair-check.is-checked::before {
+            content: "✓";
+        }
+
+        .contract-box {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 18px;
+            border: 1px solid #cce5dd;
+            background: #f2fbf7;
+        }
+
+        .contract-box ol {
+            margin: 10px 0 0;
+            padding-left: 22px;
+            color: var(--ink);
+            font-size: 0.9rem;
+            font-weight: 900;
+            line-height: 1.55;
+        }
+
+        .contract-note {
+            margin: 10px 0 0;
+            color: #0d6258;
+            font-size: 0.84rem;
+            font-weight: 900;
+            line-height: 1.45;
+        }
+
+        .compact-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            min-height: 32px;
+            border-radius: 999px;
+            padding: 7px 11px;
+            background: #edf8f2;
+            color: var(--teal-dark);
+            font-size: 0.78rem;
+            font-weight: 950;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        @media (max-width: 920px) {
+            .topbar,
+            .learning-layout,
+            .experiment-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .screen-tabs {
+                width: 100%;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 620px) {
+            .app-shell {
+                width: calc(100% - 20px);
+                padding-top: 10px;
+            }
+
+            .topbar,
+            .card-pad {
+                padding: 14px;
+            }
+
+            .screen-tabs,
+            .action-grid,
+            .port-list,
+            .question-grid,
+            .season-grid,
+            .summary-grid,
+            .chart-grid,
+            .angle-record-grid,
+            .fair-checks {
+                grid-template-columns: 1fr;
+            }
+
+            .angle-grid {
+                grid-template-columns: repeat(5, minmax(48px, 1fr));
+                gap: 6px;
+            }
+
+            .angle-btn {
+                min-height: 54px;
+                border-radius: 14px;
+                font-size: 0.9rem;
+            }
+
+            .sun-stage {
+                padding: 14px;
+            }
+
+            .sensor-board {
+                padding: 16px;
+            }
+
+            .live-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-canvas-frame,
+            .run-chart-frame {
+                min-height: 260px;
+                max-height: 340px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell" data-app="SUN_ANGLE_EZON_SERIAL_FIELD_LAB">
+        <header class="topbar">
+            <div>
+                <p class="title-kicker">초등 6학년 · 계절의 변화 · 주제 5</p>
+                <h1>태양 고도와 빛·온도 변화 측정하기</h1>
+                <p class="subtitle">EZON 블록으로 보낸 센서값을 받아 각도별 밝기와 온도 차이를 비교해요.</p>
+            </div>
+            <nav class="screen-tabs" aria-label="화면 선택">
+                <button class="screen-tab" id="tab-learning" type="button" data-screen-target="learning" aria-selected="true">실험 준비하기</button>
+                <button class="screen-tab" id="tab-experiment" type="button" data-screen-target="experiment" aria-selected="false">실험하기</button>
+                <button class="screen-tab" id="tab-dashboard" type="button" data-screen-target="dashboard" aria-selected="false">데이터 보기</button>
+                <button class="screen-tab" id="tab-apply" type="button" data-screen-target="apply" aria-selected="false">결론 및 적용</button>
+            </nav>
+        </header>
+
+        <main>
+            <section class="screen is-active" id="screen-learning" aria-labelledby="tab-learning">
+                <div class="learning-layout">
+                    <div class="card card-pad">
+                        <p class="section-label">실험 준비</p>
+                        <h2>태양 고도가 높아지면 무엇이 달라질까요?</h2>
+                        <p class="help-text">빛이 들어오는 각도를 바꾸며 밝기와 현재온도가 어떻게 달라지는지 봅니다.</p>
+                        <ul class="step-list">
+                            <li><span class="step-num">1</span><span>각도가 높아지면 밝기와 현재온도가 어떻게 달라질지 예상합니다.</span></li>
+                            <li><span class="step-num">2</span><span>거리, 광원, 센서 위치, 주변 조명, 측정 시간을 같게 합니다.</span></li>
+                            <li><span class="step-num">3</span><span>각도별 1번씩 60초 동안 값을 모읍니다.</span></li>
+                            <li><span class="step-num">4</span><span>그래프에서 밝기와 현재온도 점들이 어떻게 움직이는지 봅니다.</span></li>
+                        </ul>
+                        <div class="action-grid">
+                            <button class="btn btn-primary" type="button" data-screen-jump="experiment">실험 시작</button>
+                            <button class="btn btn-plain" type="button" data-screen-jump="dashboard">데이터 보기</button>
+                            <button class="btn btn-plain" type="button" data-screen-jump="apply">결론 보기</button>
+                        </div>
+                    </div>
+
+                    <div class="card card-pad">
+                        <p class="section-label">준비 질문</p>
+                        <h2>실험 전에 이것만 확인해요</h2>
+                        <div class="question-grid">
+                            <article class="question-card">
+                                <strong>Q1 탐구 질문</strong>
+                                <h3>무엇을 비교하나요?</h3>
+                                <p>태양 고도를 바꾸며 밝기와 현재온도가 어떻게 달라지는지 비교합니다.</p>
+                            </article>
+                            <article class="question-card">
+                                <strong>Q2 같게 할 조건</strong>
+                                <h3>무엇을 그대로 두나요?</h3>
+                                <p>거리, 광원 밝기, 센서와 검은판 위치, 주변 조명, 측정 시간 60초를 같게 둡니다.</p>
+                            </article>
+                            <article class="question-card">
+                                <strong>Q3 측정 방법</strong>
+                                <h3>어떻게 재나요?</h3>
+                                <p>20°·40°·60°·80°·90°에서 D1을 누르고 1초마다 60개 값을 모읍니다.</p>
+                            </article>
+                            <article class="question-card">
+                                <strong>Q4 결과 포인트</strong>
+                                <h3>그래프에서 무엇을 보나요?</h3>
+                                <p>밝기값과 현재온도 점들이 각도에 따라 어떻게 달라지는지 봅니다.</p>
+                            </article>
+                            <article class="question-card">
+                                <strong>Q5 판단</strong>
+                                <h3>전체 흐름을 봐요</h3>
+                                <p>한 각도만 보지 않고 다섯 각도의 선이 함께 올라가는지 살펴봅니다.</p>
+                            </article>
+                            <article class="question-card">
+                                <strong>Q6 적용 준비</strong>
+                                <h3>어디에 연결하나요?</h3>
+                                <p>결론 및 적용에서 계절의 햇빛과 한옥 처마 이야기에 연결합니다.</p>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="screen" id="screen-experiment" aria-labelledby="tab-experiment">
+                <div class="experiment-layout">
+                    <div class="card card-pad">
+                        <p class="section-label">1. USB 센서 연결</p>
+                        <h2>보드와 대시보드를 연결해요</h2>
+                        <p class="help-text">아래 포트대로 꽂고, EZON에서 시리얼 속도 115200으로 실행한 뒤 연결하세요.</p>
+
+                        <div class="port-list" aria-label="센서 연결 포트">
+                            <div class="port-chip"><strong>A0</strong><span>밝기 센서</span></div>
+                            <div class="port-chip"><strong>D3</strong><span>온습도 센서</span></div>
+                            <div class="port-chip"><strong>D1</strong><span>터치 또는 버튼</span></div>
+                            <div class="port-chip"><strong>D2</strong><span>네오픽셀 Ring</span></div>
+                        </div>
+
+                        <div class="contract-box">
+                            <p class="section-label">블록 전송값 6개</p>
+                            <h3>이 순서 그대로 보내야 저장돼요</h3>
+                            <ol>
+                                <li>측정번호</li>
+                                <li>밝기값</li>
+                                <li>시작온도</li>
+                                <li>현재온도</li>
+                                <li>온도상승</li>
+                                <li>에너지단계</li>
+                            </ol>
+                            <p class="contract-note">에너지단계는 네오픽셀 점등 수와 같게 0, 2, 4, 6, 9, 12 중 하나로 보냅니다.</p>
+                        </div>
+
+                        <div class="action-grid">
+                            <button class="btn btn-primary" id="connect-button" type="button">USB 연결</button>
+                            <button class="btn btn-plain" id="disconnect-button" type="button" disabled>연결 끊기</button>
+                        </div>
+
+                        <div class="status-box" id="status-box" role="status" aria-live="polite">
+                            연결 전입니다. Chrome 또는 Edge에서 USB 연결을 눌러 주세요.
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="sun-stage" id="sun-stage">
+                            <div class="sensor-board">
+                                <p class="section-label">2. 각도 고르고 D1 터치</p>
+                                <h2>지금 선택한 각도는 <span id="selected-angle-label">60°</span></h2>
+                                <div class="angle-grid" id="angle-buttons" aria-label="태양 고도 선택"></div>
+                                <div class="progress-row">
+                                    <div class="progress-track" aria-label="60초 측정 진행">
+                                        <div class="progress-fill" id="sample-progress"></div>
+                                    </div>
+                                    <div class="compact-row">
+                                        <span class="pill" id="sample-count">0/60</span>
+                                        <span class="pill" id="trial-count">이 각도 0/1회</span>
+                                        <span class="pill" id="record-total">전체 0/5회</span>
+                                    </div>
+                                </div>
+                                <div class="live-grid" style="margin-top: 12px;">
+                                    <div class="live-tile"><span>상대 밝기값</span><strong id="live-light">--</strong></div>
+                                    <div class="live-tile"><span>현재온도</span><strong id="live-current-temp">--</strong></div>
+                                    <div class="live-tile is-emphasis"><span>온도 차이</span><strong id="live-temp-spread">--</strong></div>
+                                </div>
+                                <div class="run-chart-panel">
+                                    <p class="chart-title">60초 변화 그래프</p>
+                                    <p class="chart-note">밝기는 0~100으로, 온도는 변화가 잘 보이도록 확대해서 봐요.</p>
+                                    <div class="chart-legend" aria-label="60초 변화 그래프 범례">
+                                        <span class="legend-item"><span class="legend-line"></span>밝기</span>
+                                        <span class="legend-item"><span class="legend-line is-temp"></span>현재온도</span>
+                                    </div>
+                                    <div class="chart-canvas-frame run-chart-frame">
+                                        <canvas id="run-chart" width="680" height="510"></canvas>
+                                    </div>
+                                </div>
+                                <div class="angle-record-panel" aria-label="각도별 기록 현황">
+                                    <div class="angle-record-head">
+                                        <div>
+                                            <p class="section-label">각도별 기록 현황</p>
+                                            <h3>어느 각도를 몇 번 쟀는지 바로 봐요</h3>
+                                        </div>
+                                        <span class="pill">각도마다 1번</span>
+                                    </div>
+                                    <div class="angle-record-grid" id="angle-record-grid"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-pad">
+                        <p class="section-label">3. 한 번 재는 방법</p>
+                        <h2>각도별 1번 재는 순서</h2>
+                        <ul class="step-list">
+                            <li><span class="step-num">1</span><span>대시보드에서 각도를 고릅니다.</span></li>
+                            <li><span class="step-num">2</span><span>보드의 D1 터치 또는 버튼을 누릅니다.</span></li>
+                            <li><span class="step-num">3</span><span>60초가 끝나면 1회 결과가 자동으로 저장됩니다.</span></li>
+                            <li><span class="step-num">4</span><span>각도마다 1번씩 재고 데이터 보기로 이동합니다.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="card card-pad">
+                        <p class="section-label">공정하게 재는 조건</p>
+                        <h2>이 조건은 계속 같게 해요</h2>
+                        <div class="fair-checks">
+                            <button class="fair-check" type="button" aria-pressed="false" data-condition-check>광원과 센서 사이 거리</button>
+                            <button class="fair-check" type="button" aria-pressed="false" data-condition-check>광원 밝기와 전원</button>
+                            <button class="fair-check" type="button" aria-pressed="false" data-condition-check>센서와 검은판 위치</button>
+                            <button class="fair-check" type="button" aria-pressed="false" data-condition-check>주변 조명</button>
+                            <button class="fair-check" type="button" aria-pressed="false" data-condition-check>측정 시간 60초</button>
+                        </div>
+                        <p class="help-text">온습도 센서는 검은판에 가까이 붙이면 검은판 주변 온도 변화를 더 잘 볼 수 있어요.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="screen" id="screen-dashboard" aria-labelledby="tab-dashboard">
+                <div class="dashboard-layout">
+                    <div class="card card-pad">
+                        <div class="dashboard-head">
+                            <div>
+                                <p class="section-label">데이터 대시보드</p>
+                                <h2>평균, 그래프, 결과표를 확인해요</h2>
+                                <p class="help-text">실험하기 화면에서 저장된 값이 여기에 모입니다.</p>
+                            </div>
+                            <div class="compact-row" style="margin-top: 0;">
+                                <button class="btn btn-plain" id="fullscreen-button" type="button">크게 보기</button>
+                                <button class="btn btn-amber" id="download-button" type="button">CSV 저장</button>
+                                <button class="btn btn-dark" id="reset-button" type="button">다시 재기</button>
+                            </div>
+                        </div>
+
+                        <div class="summary-grid">
+                            <div class="summary-tile"><span>가장 밝은 각도</span><strong id="summary-bright-angle">--</strong></div>
+                            <div class="summary-tile"><span>온도 차이 큰 각도</span><strong id="summary-warm-angle">--</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="card card-pad">
+                        <div class="chart-grid">
+                            <div class="chart-box trend-chart-box">
+                                <p class="chart-title">각도별 60초 점 기록</p>
+                                <p class="chart-note">각도마다 60개 점을 그대로 찍어요. 오른쪽은 현재온도 0~50℃, 온도 차이는 높은 점-낮은 점으로 봐요.</p>
+                                <div class="chart-legend" aria-label="각도별 변화 그래프 범례">
+                                    <span class="legend-item"><span class="legend-line"></span>밝기</span>
+                                    <span class="legend-item"><span class="legend-line is-temp"></span>현재온도</span>
+                                </div>
+                                <div class="chart-canvas-frame trend-chart-frame">
+                                    <canvas id="trend-chart" width="900" height="506"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-pad">
+                        <p class="section-label">결과표</p>
+                        <h2>각도별 1회 기록</h2>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>태양 고도</th>
+                                        <th>횟수</th>
+                                        <th>밝기 평균</th>
+                                        <th>낮은 온도(℃)</th>
+                                        <th>높은 온도(℃)</th>
+                                        <th>온도 변화(℃)</th>
+                                        <th>처음 온도(℃)</th>
+                                        <th>나중 온도(℃)</th>
+                                        <th>결과</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="result-body">
+                                    <tr><td colspan="9"><div class="empty-note">아직 저장된 기록이 없습니다. 실험하기 화면에서 먼저 재 보세요.</div></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card card-pad">
+                        <p class="section-label">자료 해석 활동</p>
+                        <h2>그래프를 보고 생각해요</h2>
+                        <details class="analysis-activity">
+                            <summary>자료 해석 활동 열기</summary>
+                            <div class="analysis-body">
+                                <section class="activity-panel">
+                                    <h3>1. 어느 각도가 가장 밝았나요?</h3>
+                                    <label class="quiz-choice"><input type="radio" name="quiz-bright"> 20°</label>
+                                    <label class="quiz-choice"><input type="radio" name="quiz-bright"> 40°</label>
+                                    <label class="quiz-choice"><input type="radio" name="quiz-bright"> 60°</label>
+                                    <label class="quiz-choice"><input type="radio" name="quiz-bright"> 80° 또는 90°</label>
+                                </section>
+                                <section class="activity-panel">
+                                    <h3>2. 밝기와 온도 차이는 어떤 관계였나요?</h3>
+                                    <label class="quiz-choice"><input type="radio" name="quiz-relation"> 밝기가 커질수록 온도 차이도 커졌습니다.</label>
+                                    <label class="quiz-choice"><input type="radio" name="quiz-relation"> 밝기와 온도 차이는 서로 관계가 없었습니다.</label>
+                                    <label class="quiz-choice"><input type="radio" name="quiz-relation"> 밝기가 작을수록 온도 차이가 커졌습니다.</label>
+                                </section>
+                                <section class="activity-panel">
+                                    <h3>3. 내 결론 쓰기</h3>
+                                    <p>그래프와 결과표를 보고 태양 고도, 밝기, 온도 차이를 넣어 한 문장으로 써 보세요.</p>
+                                    <textarea class="writing-box" aria-label="실험 결과 결론 쓰기" placeholder="예: 태양 고도가 높아질수록 밝기가 커지고 온도 차이도 커졌습니다."></textarea>
+                                </section>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </section>
+
+            <section class="screen" id="screen-apply" aria-labelledby="tab-apply">
+                <div class="dashboard-layout">
+                    <div class="card card-pad">
+                        <p class="section-label">자동 결론</p>
+                        <h2>실험 결과로 말해요</h2>
+                        <div class="conclusion" id="conclusion-box">
+                            5개 각도를 모두 재면 결론이 완성됩니다.
+                        </div>
+                        <div class="action-grid">
+                            <button class="btn btn-primary" type="button" data-screen-jump="experiment">실험하기</button>
+                            <button class="btn btn-plain" type="button" data-screen-jump="dashboard">데이터 보기</button>
+                        </div>
+                    </div>
+
+                    <div class="card card-pad">
+                        <p class="section-label">계절에 적용하기</p>
+                        <h2>여름 햇빛과 겨울 햇빛</h2>
+                        <div class="season-grid">
+                            <article class="season-card">
+                                <div class="sun-mark">높음</div>
+                                <h3>여름 햇빛</h3>
+                                <p class="help-text">태양 고도가 높으면 햇빛이 더 강하게 비쳐 밝기와 온도가 커질 수 있습니다.</p>
+                            </article>
+                            <article class="season-card is-winter">
+                                <div class="sun-mark">낮음</div>
+                                <h3>겨울 햇빛</h3>
+                                <p class="help-text">태양 고도가 낮으면 햇빛이 낮은 방향에서 들어와 방 안쪽까지 닿을 수 있습니다.</p>
+                            </article>
+                        </div>
+                    </div>
+
+                    <div class="card card-pad">
+                        <p class="section-label">한옥 처마로 생각하기</p>
+                        <h2>처마는 햇빛을 어떻게 조절할까요?</h2>
+                        <div class="question-grid">
+                            <article class="question-card">
+                                <strong>여름</strong>
+                                <h3>높은 햇빛을 막아요</h3>
+                                <p>한옥 처마는 높게 들어오는 여름 햇빛을 막아 방이 덜 더워지게 돕습니다.</p>
+                            </article>
+                            <article class="question-card">
+                                <strong>겨울</strong>
+                                <h3>낮은 햇빛이 들어와요</h3>
+                                <p>낮게 들어오는 겨울 햇빛은 처마 아래로 들어와 방 안을 데우는 데 도움이 됩니다.</p>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+        <script>
+        (() => {
+            "use strict";
+
+            const SUN_ANGLE_EZON_SERIAL_FIELD_LAB = true;
+            const ANGLES = [20, 40, 60, 80, 90];
+            const ALLOWED_ENERGY_STEPS = [0, 2, 4, 6, 9, 12];
+            const SAMPLE_TARGET = 60;
+            const TRIAL_TARGET = 1;
+            const TOTAL_TARGET = ANGLES.length * TRIAL_TARGET;
+            const BAUD_RATE = 115200;
+            const SERIAL_CONTRACT = "측정번호,밝기값,시작온도,현재온도,온도상승,에너지단계";
+
+            const state = {
+                activeScreen: "learning",
+                selectedAngle: 60,
+                port: null,
+                reader: null,
+                keepReading: false,
+                textBuffer: "",
+                currentRun: null,
+                lastRunAngle: 60,
+                lastRunSamples: [],
+                records: createRecordStore(),
+                lastLine: "",
+                lastError: "",
+            };
+
+            const $ = (id) => document.getElementById(id);
+
+            function createRecordStore() {
+                return ANGLES.reduce((store, angle) => {
+                    store[String(angle)] = [];
+                    return store;
+                }, {});
+            }
+
+            function setStatus(message) {
+                $("status-box").textContent = message;
+            }
+
+            function switchScreen(screenName) {
+                state.activeScreen = screenName;
+                document.querySelectorAll(".screen").forEach((screen) => {
+                    screen.classList.toggle("is-active", screen.id === `screen-${screenName}`);
+                });
+                document.querySelectorAll(".screen-tab").forEach((tab) => {
+                    tab.setAttribute("aria-selected", String(tab.dataset.screenTarget === screenName));
+                });
+                if (screenName === "experiment" || screenName === "dashboard") {
+                    paintCharts();
+                }
+            }
+
+            function renderAngleButtons() {
+                const box = $("angle-buttons");
+                box.innerHTML = "";
+                ANGLES.forEach((angle) => {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "angle-btn";
+                    button.textContent = `${angle}°`;
+                    button.setAttribute("aria-pressed", String(angle === state.selectedAngle));
+                    button.addEventListener("click", () => {
+                        state.selectedAngle = angle;
+                        state.currentRun = null;
+                        state.lastRunAngle = angle;
+                        state.lastRunSamples = [];
+                        clearLiveValues();
+                        updateAll();
+                        setStatus(`${angle}°를 골랐습니다. D1을 누르면 60초 동안 1초마다 값이 들어옵니다.`);
+                    });
+                    box.appendChild(button);
+                });
+            }
+
+            function positionSun() {
+                $("sun-stage").dataset.selectedAngle = String(state.selectedAngle);
+            }
+
+            function parseSerialLine(lineText) {
+                const trimmed = String(lineText || "").trim();
+                if (!trimmed) return null;
+                const values = trimmed.split(/[,\t; ]+/).map((part) => Number(part));
+                if (values.length < 6 || values.some((value) => !Number.isFinite(value))) {
+                    return null;
+                }
+                const [sampleNo, lightValue, tempStart, tempCurrent, tempRise, energyStep] = values;
+                if (sampleNo < 1 || sampleNo > 300) return null;
+                return {
+                    sampleNo: Math.round(sampleNo),
+                    lightValue,
+                    tempStart,
+                    tempCurrent,
+                    tempRise,
+                    energyStep: normalizeEnergyStep(energyStep),
+                };
+            }
+
+            function clamp(value, min, max) {
+                return Math.min(max, Math.max(min, value));
+            }
+
+            function normalizeEnergyStep(value) {
+                const rounded = clamp(Math.round(value), 0, 12);
+                if (rounded <= 0) return 0;
+                if (rounded <= 2) return 2;
+                if (rounded <= 4) return 4;
+                if (rounded <= 6) return 6;
+                if (rounded <= 9) return 9;
+                return 12;
+            }
+
+            function processTextChunk(chunk) {
+                state.textBuffer += chunk;
+                const lines = state.textBuffer.split(/\r?\n/);
+                state.textBuffer = lines.pop() || "";
+                lines.forEach((lineText) => {
+                    const sample = parseSerialLine(lineText);
+                    if (sample) {
+                        handleSample(sample, lineText);
+                    } else if (lineText.trim()) {
+                        state.lastError = "값 6개를 이 순서로 보내야 합니다. " + SERIAL_CONTRACT;
+                        setStatus(state.lastError);
+                    }
+                });
+            }
+
+            function handleSample(sample, lineText) {
+                state.lastLine = lineText.trim();
+                state.lastError = "";
+                const angle = state.selectedAngle;
+                const savedCount = getAngleRecords(angle).length;
+                if (savedCount >= TRIAL_TARGET) {
+                    setStatus(`${angle}°는 이미 저장했습니다. 다른 각도를 골라 주세요.`);
+                    updateLive(sample);
+                    return;
+                }
+
+                if (!state.currentRun || sample.sampleNo === 1 || sample.sampleNo <= state.currentRun.lastSampleNo) {
+                    state.currentRun = {
+                        angle,
+                        samples: [],
+                        lastSampleNo: 0,
+                    };
+                    state.lastRunAngle = angle;
+                    state.lastRunSamples = [];
+                    setStatus(`${angle}° 측정을 시작했습니다. 60초 동안 1초마다 값을 모읍니다.`);
+                }
+
+                if (state.currentRun.angle !== angle) {
+                    state.currentRun = {
+                        angle,
+                        samples: [],
+                        lastSampleNo: 0,
+                    };
+                    state.lastRunAngle = angle;
+                    state.lastRunSamples = [];
+                }
+
+                state.currentRun.samples.push(sample);
+                state.currentRun.lastSampleNo = sample.sampleNo;
+                updateLive(sample);
+
+                if (sample.sampleNo >= SAMPLE_TARGET || state.currentRun.samples.length >= SAMPLE_TARGET) {
+                    saveCurrentRun();
+                } else {
+                    updateAll(false);
+                }
+            }
+
+            function updateLive(sample) {
+                $("live-light").textContent = formatNumber(sample.lightValue, 1);
+                $("live-current-temp").textContent = `${formatNumber(sample.tempCurrent, 1)}℃`;
+                const liveStats = getTempStats(getRunSamplesForChart());
+                $("live-temp-spread").textContent = liveStats.range === null ? "--" : `+${formatNumber(liveStats.range, 1)}℃`;
+            }
+
+            function clearLiveValues() {
+                $("live-light").textContent = "--";
+                $("live-current-temp").textContent = "--";
+                $("live-temp-spread").textContent = "--";
+            }
+
+            function saveCurrentRun() {
+                const run = state.currentRun;
+                if (!run || !run.samples.length) return;
+                const angleRecords = getAngleRecords(run.angle);
+                if (angleRecords.length >= TRIAL_TARGET) {
+                    state.currentRun = null;
+                    updateAll();
+                    return;
+                }
+                const samples = run.samples.slice(0, SAMPLE_TARGET);
+                const first = samples[0];
+                const last = samples[samples.length - 1];
+                const storedSamples = samples.map(buildStoredSample);
+                const tempStats = getTempStats(storedSamples);
+                const avgLight = average(samples.map((sample) => sample.lightValue));
+                const record = {
+                    trial: angleRecords.length + 1,
+                    angle: run.angle,
+                    avgLight,
+                    tempStart: first.tempStart,
+                    tempEnd: last.tempCurrent,
+                    tempRise: last.tempRise,
+                    tempMin: tempStats.min,
+                    tempMax: tempStats.max,
+                    tempSpread: tempStats.range,
+                    sampleCount: samples.length,
+                    samples: storedSamples,
+                };
+                angleRecords.push(record);
+                state.lastRunAngle = run.angle;
+                state.lastRunSamples = samples.map((sample) => ({ ...sample }));
+                state.currentRun = null;
+                setStatus(`${run.angle}° 결과를 저장했습니다. 다른 각도도 1번씩 재 보세요.`);
+                updateAll();
+                if (getTotalRecords() === TOTAL_TARGET) {
+                    switchScreen("dashboard");
+                }
+            }
+
+            function average(numbers) {
+                if (!numbers.length) return 0;
+                return numbers.reduce((sum, value) => sum + value, 0) / numbers.length;
+            }
+
+            function getAngleRecords(angle) {
+                return state.records[String(angle)] || [];
+            }
+
+            function getTotalRecords() {
+                return ANGLES.reduce((sum, angle) => sum + getAngleRecords(angle).length, 0);
+            }
+
+            function buildStoredSample(sample) {
+                return {
+                    sampleNo: sample.sampleNo,
+                    lightValue: sample.lightValue,
+                    tempStart: sample.tempStart,
+                    tempCurrent: sample.tempCurrent,
+                    tempRise: sample.tempRise,
+                };
+            }
+
+            function getRecordSamples(record) {
+                if (Array.isArray(record.samples) && record.samples.length) {
+                    return record.samples;
+                }
+                const fallback = [];
+                if (Number.isFinite(record.tempStart)) {
+                    fallback.push({
+                        sampleNo: 1,
+                        lightValue: record.avgLight,
+                        tempCurrent: record.tempStart,
+                    });
+                }
+                if (Number.isFinite(record.tempEnd)) {
+                    fallback.push({
+                        sampleNo: record.sampleCount || SAMPLE_TARGET,
+                        lightValue: record.avgLight,
+                        tempCurrent: record.tempEnd,
+                    });
+                }
+                return fallback;
+            }
+
+            function getAngleSamples(angle) {
+                return getAngleRecords(angle).flatMap(getRecordSamples);
+            }
+
+            function getTempStats(samples) {
+                const tempValues = samples
+                    .map((sample) => sample.tempCurrent)
+                    .filter((value) => Number.isFinite(value));
+                if (!tempValues.length) {
+                    return { min: null, max: null, range: null };
+                }
+                const min = Math.min(...tempValues);
+                const max = Math.max(...tempValues);
+                return { min, max, range: max - min };
+            }
+
+            function makeExpandedTempDomain(values) {
+                const tempValues = values.filter((value) => Number.isFinite(value));
+                if (!tempValues.length) {
+                    return { min: 20, max: 35 };
+                }
+                const min = Math.min(...tempValues);
+                const max = Math.max(...tempValues);
+                const span = Math.max(max - min, 2);
+                const margin = Math.max(span * 0.35, 1);
+                return {
+                    min: Math.max(0, Math.floor((min - margin) * 2) / 2),
+                    max: Math.min(50, Math.ceil((max + margin) * 2) / 2),
+                };
+            }
+
+            function getAngleSummary(angle) {
+                const records = getAngleRecords(angle);
+                const samples = getAngleSamples(angle);
+                const tempStats = getTempStats(samples);
+                if (!records.length) {
+                    return {
+                        angle,
+                        count: 0,
+                        avgLight: null,
+                        tempMin: null,
+                        tempMax: null,
+                        tempSpread: null,
+                    };
+                }
+                return {
+                    angle,
+                    count: records.length,
+                    avgLight: average(records.map((record) => record.avgLight)),
+                    tempMin: tempStats.min,
+                    tempMax: tempStats.max,
+                    tempSpread: tempStats.range,
+                    samples,
+                };
+            }
+
+            function updateAll(shouldPaint = true) {
+                renderAngleButtons();
+                positionSun();
+                updateProgress();
+                renderAngleRecords();
+                updateSummary();
+                renderTable();
+                renderConclusion();
+                if (shouldPaint) {
+                    paintCharts();
+                } else {
+                    paintRunChart();
+                }
+            }
+
+            function updateProgress() {
+                $("selected-angle-label").textContent = `${state.selectedAngle}°`;
+                document.querySelectorAll(".angle-btn").forEach((button) => {
+                    const isSelected = button.textContent === `${state.selectedAngle}°`;
+                    button.classList.toggle("is-selected", isSelected);
+                    button.setAttribute("aria-pressed", String(isSelected));
+                });
+                const sampleCount = state.currentRun ? Math.min(state.currentRun.samples.length, SAMPLE_TARGET) : 0;
+                $("sample-count").textContent = `${sampleCount}/${SAMPLE_TARGET}`;
+                $("sample-progress").style.width = `${(sampleCount / SAMPLE_TARGET) * 100}%`;
+                $("trial-count").textContent = `이 각도 ${getAngleRecords(state.selectedAngle).length}/${TRIAL_TARGET}회`;
+                $("record-total").textContent = `전체 ${getTotalRecords()}/${TOTAL_TARGET}회`;
+            }
+
+            function renderAngleRecords() {
+                const grid = $("angle-record-grid");
+                grid.innerHTML = ANGLES.map((angle) => {
+                    const records = getAngleRecords(angle);
+                    const latestRecord = records[records.length - 1];
+                    const isSelected = angle === state.selectedAngle;
+                    const isComplete = records.length >= TRIAL_TARGET;
+                    const currentText = state.currentRun && state.currentRun.angle === angle
+                        ? `재는 중 ${Math.min(state.currentRun.samples.length, SAMPLE_TARGET)}/${SAMPLE_TARGET}`
+                        : `${records.length}/${TRIAL_TARGET}회`;
+                    return `
+                        <article class="angle-record-card ${isSelected ? "is-selected" : ""} ${isComplete ? "is-complete" : ""}">
+                            <strong>${angle}°<small>${currentText}</small></strong>
+                            <dl>
+                                <div><dt>밝기</dt><dd>${latestRecord ? formatNumber(latestRecord.avgLight, 1) : "--"}</dd></div>
+                                <div><dt>온도차</dt><dd>${latestRecord ? `${formatNumber(latestRecord.tempSpread, 1)}℃` : "--"}</dd></div>
+                            </dl>
+                        </article>
+                    `;
+                }).join("");
+            }
+
+            function updateSummary() {
+                const summaries = ANGLES.map(getAngleSummary);
+                const withLight = summaries.filter((summary) => summary.avgLight !== null);
+                const withTempSpread = summaries.filter((summary) => summary.tempSpread !== null);
+                const bright = withLight.slice().sort((a, b) => b.avgLight - a.avgLight)[0];
+                const warm = withTempSpread.slice().sort((a, b) => b.tempSpread - a.tempSpread)[0];
+                $("summary-bright-angle").textContent = bright ? `${bright.angle}°` : "--";
+                $("summary-warm-angle").textContent = warm ? `${warm.angle}°` : "--";
+            }
+
+            function renderTable() {
+                const body = $("result-body");
+                const rows = [];
+                ANGLES.forEach((angle) => {
+                    getAngleRecords(angle).forEach((record) => {
+                        const resultText = record.tempSpread > 0
+                            ? "차이 확인"
+                            : "변화 작음";
+                        rows.push(`
+                            <tr>
+                                <td>${record.angle}°</td>
+                                <td>${record.trial}회</td>
+                                <td>${formatNumber(record.avgLight, 1)}</td>
+                                <td>${formatNumber(record.tempMin, 1)}</td>
+                                <td>${formatNumber(record.tempMax, 1)}</td>
+                                <td>${formatNumber(record.tempSpread, 1)}</td>
+                                <td>${formatNumber(record.tempStart, 1)}</td>
+                                <td>${formatNumber(record.tempEnd, 1)}</td>
+                                <td>${resultText}</td>
+                            </tr>
+                        `);
+                    });
+                });
+                body.innerHTML = rows.length
+                    ? rows.join("")
+                    : '<tr><td colspan="9"><div class="empty-note">아직 저장된 기록이 없습니다. 실험하기 화면에서 먼저 재 보세요.</div></td></tr>';
+            }
+
+            function renderConclusion() {
+                const summaries = ANGLES.map(getAngleSummary);
+                const ready = summaries.every((summary) => summary.count >= TRIAL_TARGET);
+                if (!ready) {
+                    $("conclusion-box").textContent = "5개 각도를 모두 재면 결론이 완성됩니다.";
+                    return;
+                }
+                const lightTrend = countIncreasingSteps(summaries.map((summary) => summary.avgLight));
+                const tempTrend = countIncreasingSteps(summaries.map((summary) => summary.tempSpread));
+                const low = summaries[0];
+                const high = summaries[summaries.length - 1];
+                $("conclusion-box").textContent =
+                    `20°에서 90°까지 비교했을 때 상대 밝기값은 ${lightTrend}/4구간에서 커졌고, ` +
+                    `온도 차이는 ${tempTrend}/4구간에서 커졌습니다. ` +
+                    `20° 평균 밝기값은 ${formatNumber(low.avgLight, 1)}, 90° 평균 밝기값은 ${formatNumber(high.avgLight, 1)}입니다. ` +
+                    `20° 온도 차이는 ${formatNumber(low.tempSpread, 1)}℃, 90° 온도 차이는 ${formatNumber(high.tempSpread, 1)}℃입니다. ` +
+                    `이 기록에서는 태양 고도가 높을수록 빛을 더 많이 받고, 더 많이 데워지는 경향을 볼 수 있습니다.`;
+            }
+
+            function countIncreasingSteps(values) {
+                let count = 0;
+                for (let index = 1; index < values.length; index += 1) {
+                    if (values[index] >= values[index - 1]) count += 1;
+                }
+                return count;
+            }
+
+            function formatNumber(value, digits = 1) {
+                if (!Number.isFinite(value)) return "--";
+                return Number(value).toFixed(digits);
+            }
+
+            function formatAxisNumber(value) {
+                if (!Number.isFinite(value)) return "--";
+                return Math.abs(value - Math.round(value)) < 0.05
+                    ? String(Math.round(value))
+                    : value.toFixed(1);
+            }
+
+            function paintCharts() {
+                paintRunChart();
+                paintTrendChart();
+            }
+
+            function getLineStyles() {
+                return [
+                    { key: "light", label: "밝기", color: "#f6b73c", pattern: [], width: 3, pointSize: 5 },
+                    { key: "currentTemp", label: "현재온도", color: "#db5375", pattern: [8, 7], width: 3, pointSize: 5 },
+                ];
+            }
+
+            function getRunSamplesForChart() {
+                if (state.currentRun && state.currentRun.angle === state.selectedAngle) {
+                    return state.currentRun.samples;
+                }
+                if (state.lastRunAngle === state.selectedAngle) {
+                    return state.lastRunSamples;
+                }
+                return [];
+            }
+
+            function paintRunChart() {
+                const samples = getRunSamplesForChart();
+                const styles = getLineStyles();
+                paintDualAxisTrendChart($("run-chart"), {
+                    xLabels: Array.from({ length: SAMPLE_TARGET }, (_, index) => `${index + 1}`),
+                    emptyText: "D1을 누르면 1초마다 원값이 찍힙니다",
+                    lightSeries: { ...styles[0], values: Array.from({ length: SAMPLE_TARGET }, (_, index) => samples[index]?.lightValue ?? null) },
+                    tempSeries: { ...styles[1], values: Array.from({ length: SAMPLE_TARGET }, (_, index) => samples[index]?.tempCurrent ?? null) },
+                    tempDomain: makeExpandedTempDomain(samples.map((sample) => sample.tempCurrent)),
+                    rightTitle: "현재온도(확대)",
+                });
+            }
+
+            function paintTrendChart() {
+                const styles = getLineStyles();
+                paintAngleSampleChart($("trend-chart"), {
+                    xLabels: ANGLES.map((angle) => `${angle}°`),
+                    emptyText: "각도별로 1번씩 기록하면 60개 점이 찍힙니다",
+                    angleSamples: ANGLES.map((angle) => getAngleSamples(angle)),
+                    lightSeries: styles[0],
+                    tempSeries: styles[1],
+                });
+            }
+
+            function paintDualAxisTrendChart(canvas, options) {
+                if (!canvas) return;
+                const { ctx, width, height } = prepareCanvas(canvas);
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = "#11231e";
+                ctx.fillRect(0, 0, width, height);
+
+                const pad = { top: 36, right: 66, bottom: 52, left: 58 };
+                const chartWidth = width - pad.left - pad.right;
+                const chartHeight = height - pad.top - pad.bottom;
+                const xCount = options.xLabels.length;
+                const lightValues = options.lightSeries.values.map((value) => Number.isFinite(value) ? value : null);
+                const tempValues = options.tempSeries.values.map((value) => Number.isFinite(value) ? value : null);
+                const hasValues = lightValues.some((value) => value !== null) || tempValues.some((value) => value !== null);
+                const xAt = (index) => pad.left + (xCount <= 1 ? chartWidth / 2 : (chartWidth / (xCount - 1)) * index);
+                const yLightAt = (value) => pad.top + chartHeight - (clamp(value, 0, 100) / 100) * chartHeight;
+                const tempDomain = options.tempDomain || { min: 0, max: 50 };
+                const yTempAt = (value) => {
+                    const domainSize = Math.max(1, tempDomain.max - tempDomain.min);
+                    return pad.top + chartHeight - (clamp(value, tempDomain.min, tempDomain.max) - tempDomain.min) / domainSize * chartHeight;
+                };
+
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+                ctx.lineWidth = 1;
+                ctx.setLineDash([]);
+                for (let index = 0; index <= 5; index += 1) {
+                    const lightScore = index * 20;
+                    const tempScore = tempDomain.min + (tempDomain.max - tempDomain.min) * (index / 5);
+                    const y = yLightAt(lightScore);
+                    ctx.beginPath();
+                    ctx.moveTo(pad.left, y);
+                    ctx.lineTo(width - pad.right, y);
+                    ctx.stroke();
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+                    ctx.font = "700 12px system-ui, sans-serif";
+                    ctx.textAlign = "right";
+                    ctx.fillText(String(lightScore), pad.left - 10, y + 4);
+                    ctx.textAlign = "left";
+                    ctx.fillText(`${formatAxisNumber(tempScore)}℃`, width - pad.right + 10, y + 4);
+                }
+
+                ctx.fillStyle = options.lightSeries.color;
+                ctx.font = "800 13px system-ui, sans-serif";
+                ctx.textAlign = "left";
+                ctx.fillText(options.leftTitle || "밝기", pad.left, 18);
+                ctx.fillStyle = options.tempSeries.color;
+                ctx.textAlign = "right";
+                ctx.fillText(options.rightTitle || "현재온도", width - pad.right, 18);
+
+                options.xLabels.forEach((label, index) => {
+                    if (!shouldShowXAxisLabel(index, xCount)) return;
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+                    ctx.font = "800 12px system-ui, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(label, xAt(index), height - 18);
+                });
+
+                if (!hasValues) {
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+                    ctx.font = "800 18px system-ui, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(options.emptyText, width / 2, height / 2);
+                    return;
+                }
+
+                paintFixedAxisSeries(ctx, lightValues, options.lightSeries, xAt, yLightAt);
+                paintFixedAxisSeries(ctx, tempValues, options.tempSeries, xAt, yTempAt);
+            }
+
+            function paintAngleSampleChart(canvas, options) {
+                if (!canvas) return;
+                const { ctx, width, height } = prepareCanvas(canvas);
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = "#11231e";
+                ctx.fillRect(0, 0, width, height);
+
+                const pad = { top: 36, right: 66, bottom: 52, left: 58 };
+                const chartWidth = width - pad.left - pad.right;
+                const chartHeight = height - pad.top - pad.bottom;
+                const xCount = options.xLabels.length;
+                const xAt = (index) => pad.left + (xCount <= 1 ? chartWidth / 2 : (chartWidth / (xCount - 1)) * index);
+                const yLightAt = (value) => pad.top + chartHeight - (clamp(value, 0, 100) / 100) * chartHeight;
+                const yTempAt = (value) => pad.top + chartHeight - (clamp(value, 0, 50) / 50) * chartHeight;
+                const bandWidth = xCount <= 1 ? chartWidth : chartWidth / (xCount - 1);
+                const pointSpan = Math.min(Math.max(bandWidth * 0.56, 18), 92);
+                const hasValues = options.angleSamples.some((samples) => samples.length > 0);
+
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+                ctx.lineWidth = 1;
+                ctx.setLineDash([]);
+                for (let index = 0; index <= 5; index += 1) {
+                    const lightScore = index * 20;
+                    const tempScore = index * 10;
+                    const y = yLightAt(lightScore);
+                    ctx.beginPath();
+                    ctx.moveTo(pad.left, y);
+                    ctx.lineTo(width - pad.right, y);
+                    ctx.stroke();
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+                    ctx.font = "700 12px system-ui, sans-serif";
+                    ctx.textAlign = "right";
+                    ctx.fillText(String(lightScore), pad.left - 10, y + 4);
+                    ctx.textAlign = "left";
+                    ctx.fillText(`${tempScore}℃`, width - pad.right + 10, y + 4);
+                }
+
+                ctx.fillStyle = options.lightSeries.color;
+                ctx.font = "800 13px system-ui, sans-serif";
+                ctx.textAlign = "left";
+                ctx.fillText("밝기", pad.left, 18);
+                ctx.fillStyle = options.tempSeries.color;
+                ctx.textAlign = "right";
+                ctx.fillText("현재온도", width - pad.right, 18);
+
+                options.xLabels.forEach((label, index) => {
+                    const x = xAt(index);
+                    ctx.strokeStyle = "rgba(255, 255, 255, 0.11)";
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(x, pad.top);
+                    ctx.lineTo(x, height - pad.bottom);
+                    ctx.stroke();
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+                    ctx.font = "800 12px system-ui, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(label, x, height - 18);
+                });
+
+                if (!hasValues) {
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+                    ctx.font = "800 18px system-ui, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(options.emptyText, width / 2, height / 2);
+                    return;
+                }
+
+                options.angleSamples.forEach((samples, angleIndex) => {
+                    if (!samples.length) return;
+                    const centerX = xAt(angleIndex);
+                    const tempStats = getTempStats(samples);
+                    const xForSample = (sample, sampleIndex) => {
+                        const order = Number.isFinite(sample.sampleNo) ? sample.sampleNo : sampleIndex + 1;
+                        const ratio = SAMPLE_TARGET <= 1 ? 0.5 : clamp((order - 1) / (SAMPLE_TARGET - 1), 0, 1);
+                        return centerX + (ratio - 0.5) * pointSpan;
+                    };
+
+                    if (tempStats.range !== null) {
+                        const topY = yTempAt(tempStats.max);
+                        const bottomY = yTempAt(tempStats.min);
+                        ctx.strokeStyle = "rgba(219, 83, 117, 0.9)";
+                        ctx.lineWidth = 4;
+                        ctx.lineCap = "round";
+                        ctx.setLineDash([]);
+                        ctx.beginPath();
+                        ctx.moveTo(centerX, topY);
+                        ctx.lineTo(centerX, bottomY);
+                        ctx.stroke();
+                        ctx.fillStyle = "rgba(255, 255, 255, 0.86)";
+                        ctx.font = "800 11px system-ui, sans-serif";
+                        ctx.textAlign = "center";
+                        ctx.fillText(`${formatNumber(tempStats.range, 1)}℃`, centerX, Math.max(18, topY - 8));
+                    }
+
+                    samples.forEach((sample, sampleIndex) => {
+                        const x = xForSample(sample, sampleIndex);
+                        if (Number.isFinite(sample.lightValue)) {
+                            ctx.fillStyle = "rgba(246, 183, 60, 0.62)";
+                            ctx.beginPath();
+                            ctx.arc(x, yLightAt(sample.lightValue), 2.4, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        if (Number.isFinite(sample.tempCurrent)) {
+                            ctx.fillStyle = "rgba(219, 83, 117, 0.72)";
+                            ctx.beginPath();
+                            ctx.arc(x, yTempAt(sample.tempCurrent), 2.7, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    });
+                });
+            }
+
+            function shouldShowXAxisLabel(index, count) {
+                if (count <= 8) return true;
+                if (index === 0 || index === count - 1) return true;
+                if (count > 30) return (index + 1) % 10 === 0;
+                return (index + 1) % 5 === 0;
+            }
+
+            function paintFixedAxisSeries(ctx, values, series, xAt, yAt) {
+                ctx.strokeStyle = series.color;
+                ctx.lineWidth = series.width;
+                ctx.lineJoin = "round";
+                ctx.lineCap = "round";
+                ctx.setLineDash(series.pattern);
+                ctx.beginPath();
+                let hasOpenPath = false;
+                values.forEach((value, index) => {
+                    if (value === null) {
+                        hasOpenPath = false;
+                        return;
+                    }
+                    const x = xAt(index);
+                    const y = yAt(value);
+                    if (!hasOpenPath) {
+                        ctx.moveTo(x, y);
+                        hasOpenPath = true;
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                });
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                values.forEach((value, index) => {
+                    if (value === null) return;
+                    const x = xAt(index);
+                    const y = yAt(value);
+                    ctx.fillStyle = "#11231e";
+                    ctx.beginPath();
+                    ctx.arc(x, y, series.pointSize + 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = series.color;
+                    ctx.beginPath();
+                    ctx.arc(x, y, series.pointSize, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            function prepareCanvas(canvas) {
+                const pixelRatio = window.devicePixelRatio || 1;
+                const rect = canvas.getBoundingClientRect();
+                const fallbackWidth = Math.max(1, Math.round(canvas.width / pixelRatio));
+                const fallbackHeight = Math.max(1, Math.round(canvas.height / pixelRatio));
+                const cssWidth = Math.max(1, Math.round(rect.width || canvas.clientWidth || fallbackWidth));
+                const cssHeight = Math.max(1, Math.round(rect.height || canvas.clientHeight || fallbackHeight));
+                const nextWidth = Math.max(1, Math.round(cssWidth * pixelRatio));
+                const nextHeight = Math.max(1, Math.round(cssHeight * pixelRatio));
+                if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+                    canvas.width = nextWidth;
+                    canvas.height = nextHeight;
+                }
+                const ctx = canvas.getContext("2d");
+                ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+                return { ctx, width: cssWidth, height: cssHeight };
+            }
+
+            async function connectSerial() {
+                if (!("serial" in navigator)) {
+                    setStatus("이 브라우저에서는 USB 센서 연결을 찾지 못했습니다. Chrome 또는 Edge에서 열어 주세요.");
+                    return;
+                }
+                try {
+                    const port = await navigator.serial.requestPort();
+                    await port.open({ baudRate: BAUD_RATE });
+                    state.port = port;
+                    state.keepReading = true;
+                    $("connect-button").disabled = true;
+                    $("disconnect-button").disabled = false;
+                    setStatus("USB 센서가 연결되었습니다. 각도를 고르고 D1을 눌러 주세요.");
+                    readSerialLoop();
+                } catch (error) {
+                    setStatus(`USB 연결을 완료하지 못했습니다. ${error.message || error}`);
+                }
+            }
+
+            async function readSerialLoop() {
+                const decoder = new TextDecoder();
+                while (state.port && state.keepReading && state.port.readable) {
+                    const reader = state.port.readable.getReader();
+                    state.reader = reader;
+                    try {
+                        while (state.keepReading) {
+                            const { value, done } = await reader.read();
+                            if (done) break;
+                            if (value) processTextChunk(decoder.decode(value, { stream: true }));
+                        }
+                    } catch (error) {
+                        setStatus(`값을 읽는 중 멈췄습니다. ${error.message || error}`);
+                    } finally {
+                        reader.releaseLock();
+                        state.reader = null;
+                    }
+                }
+            }
+
+            async function disconnectSerial() {
+                state.keepReading = false;
+                try {
+                    if (state.reader) await state.reader.cancel();
+                    if (state.port) await state.port.close();
+                } catch (error) {
+                    setStatus(`연결을 끊는 중 확인이 필요합니다. ${error.message || error}`);
+                } finally {
+                    state.port = null;
+                    state.reader = null;
+                    $("connect-button").disabled = false;
+                    $("disconnect-button").disabled = true;
+                    setStatus("연결을 끊었습니다.");
+                }
+            }
+
+            function downloadCsv() {
+                const rows = [["angle", "trial", "avg_light", "temp_min_c", "temp_max_c", "temp_range_c", "temp_start_c", "temp_end_c", "sample_count"]];
+                ANGLES.forEach((angle) => {
+                    getAngleRecords(angle).forEach((record) => {
+                        rows.push([
+                            record.angle,
+                            record.trial,
+                            formatNumber(record.avgLight, 2),
+                            formatNumber(record.tempMin, 2),
+                            formatNumber(record.tempMax, 2),
+                            formatNumber(record.tempSpread, 2),
+                            formatNumber(record.tempStart, 2),
+                            formatNumber(record.tempEnd, 2),
+                            record.sampleCount,
+                        ]);
+                    });
+                });
+                if (rows.length === 1) {
+                    setStatus("저장할 데이터가 없습니다. 먼저 한 번 재 보세요.");
+                    switchScreen("experiment");
+                    return;
+                }
+                const csv = rows.map((row) => row.join(",")).join("\n");
+                const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "sun-angle-ezon-data.csv";
+                link.click();
+                URL.revokeObjectURL(url);
+            }
+
+            function resetRecords() {
+                if (!window.confirm("저장된 기록을 모두 지우고 다시 잴까요?")) return;
+                state.records = createRecordStore();
+                state.currentRun = null;
+                state.lastRunSamples = [];
+                state.lastRunAngle = state.selectedAngle;
+                clearLiveValues();
+                document.querySelectorAll("[data-condition-check]").forEach((button) => {
+                    button.setAttribute("aria-pressed", "false");
+                    button.classList.remove("is-checked");
+                });
+                setStatus("기록을 지웠습니다. 실험하기 화면에서 다시 시작하세요.");
+                updateAll();
+                switchScreen("experiment");
+            }
+
+            function requestDashboardFullscreen() {
+                const target = $("screen-dashboard");
+                if (target.requestFullscreen) {
+                    target.requestFullscreen().catch(() => {
+                        setStatus("전체 화면을 시작하지 못했습니다. 브라우저 화면 확대를 사용해 주세요.");
+                    });
+                }
+            }
+
+            function bindEvents() {
+                document.querySelectorAll(".screen-tab").forEach((tab) => {
+                    tab.addEventListener("click", () => switchScreen(tab.dataset.screenTarget));
+                });
+                document.querySelectorAll("[data-screen-jump]").forEach((button) => {
+                    button.addEventListener("click", () => switchScreen(button.dataset.screenJump));
+                });
+                document.querySelectorAll("[data-condition-check]").forEach((button) => {
+                    button.addEventListener("click", () => {
+                        const isChecked = button.getAttribute("aria-pressed") === "true";
+                        button.setAttribute("aria-pressed", String(!isChecked));
+                        button.classList.toggle("is-checked", !isChecked);
+                    });
+                });
+                $("connect-button").addEventListener("click", connectSerial);
+                $("disconnect-button").addEventListener("click", disconnectSerial);
+                $("download-button").addEventListener("click", downloadCsv);
+                $("reset-button").addEventListener("click", resetRecords);
+                $("fullscreen-button").addEventListener("click", requestDashboardFullscreen);
+                window.addEventListener("resize", paintCharts);
+            }
+
+            function init() {
+                bindEvents();
+                updateAll();
+                window.__SUN_ANGLE_EZON_SERIAL_SMOKE__ = {
+                    parseSerialLine,
+                    handleSample,
+                    switchScreen,
+                    getSummary: () => ({
+                        selectedAngle: state.selectedAngle,
+                        totalRecords: getTotalRecords(),
+                        records: JSON.parse(JSON.stringify(state.records)),
+                        lastLine: state.lastLine,
+                        lastError: state.lastError,
+                    }),
+                };
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
